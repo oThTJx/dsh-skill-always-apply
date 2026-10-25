@@ -50,7 +50,7 @@ describe('package composition contracts', () => {
   it('exports a function plugin namespace with no default export', async () => {
     const mod = await import('@firefly0621/dsh-always-apply')
     expect(mod.name).toBe('rules')
-    expect(mod.inject).toEqual([])
+    expect(mod.inject).toEqual(['systemPrompt'])
     expect(mod.apply).toEqual(expect.any(Function))
     expect('default' in mod && mod.default).toBeFalsy()
   })
@@ -75,12 +75,13 @@ describe('package composition contracts', () => {
     const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as {
       version: string
       files: string[]
-      repository: { url: string }
+      repository: { type?: string; url: string; directory?: string }
       dsh: { bundle: { patch: string } }
     }
-    expect(pkg.version).toBe('0.1.0-rc.18')
+    expect(pkg.version).toBe('0.1.0-rc.25')
     expect(pkg.dsh.bundle.patch).toBe('./cordis.patch.yml')
-    expect(pkg.repository.url).toBe('git+https://github.com/oThTJx/dsh-always-apply.git')
+    expect(pkg.repository.url).toBe('git+https://github.com/deepseek-ai/deepseek-harness.git')
+    expect(pkg.repository.directory).toBe('packages/skill/always-apply')
   })
 })
 
@@ -248,5 +249,34 @@ describe('dsh-always-apply project rules plugin', () => {
     )
     expect(selected.autoAttached.map(rule => rule.id)).toEqual(['always'])
     expect(warnings.some(message => message.includes('specific'))).toBe(true)
+  })
+
+  it('stops injecting after the plugin fiber is disposed', async () => {
+    const temp = await mkdtemp(join(tmpdir(), 'dsh-rules-dispose-'))
+    try {
+      const rulesDir = join(temp, '.dsh', 'rules')
+      await mkdir(rulesDir, { recursive: true })
+      await writeFile(join(rulesDir, 'always.mdc'), '---\nalwaysApply: true\n---\nAlways body.\n', 'utf8')
+
+      const ctx = new Context()
+      await ctx.plugin(SystemPrompt)
+      const fiber = await ctx.plugin(ProjectRules)
+      const agent = agentStub(temp)
+      const before = await ctx.systemPrompt.assemble({
+        agent,
+        signal: new AbortController().signal,
+      })
+      expect(before.sections.some(section => section.name === SECTION_NAME)).toBe(true)
+      expect(before.sections.map(section => section.text).join('')).toContain('Always body.')
+
+      await fiber.dispose()
+      const after = await ctx.systemPrompt.assemble({
+        agent,
+        signal: new AbortController().signal,
+      })
+      expect(after.sections.some(section => section.name === SECTION_NAME)).toBe(false)
+    } finally {
+      await rm(temp, { recursive: true, force: true })
+    }
   })
 })

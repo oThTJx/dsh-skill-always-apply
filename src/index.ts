@@ -8,6 +8,8 @@
 import { resolve } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
+import type {} from '@deepseek-ai/dsh-settings'
+import type {} from '@deepseek-ai/dsh-system-prompt'
 import { RuleCache } from './load.ts'
 import { RulesRootWatcher } from './watch.ts'
 import { collectInContextPaths, ruleMatchesContext } from './paths.ts'
@@ -51,8 +53,8 @@ export {
 /** Cordis plugin name used by loader diagnostics. */
 export const name = 'rules'
 
-/** Services required before this consumer can register tools and assemble. */
-export const inject: string[] = []
+/** Services required before this consumer can assemble prompt sections. */
+export const inject = ['systemPrompt']
 
 /** Prompt section name for project rules. */
 export const SECTION_NAME = 'rules:project'
@@ -131,6 +133,10 @@ export function selectRulesForAssemble(
  * @param config - rules directory, subagent skip, and byte budget.
  */
 export function apply(ctx: Context, config: ConfigShape = {}): void {
+  // File-editor UI owns settings presentation; suppress the auto-generated Config form.
+  ctx.inject(['settings'], (child) => {
+    child.effect(() => child.settings.configure({ auto: false }, ctx.fiber))
+  })
   const rulesDir = config.rulesDir ?? DEFAULT_RULES_DIR
   const skipSubagent = config.skipSubagent ?? true
   const maxTotalBytes = config.maxTotalBytes ?? DEFAULT_MAX_TOTAL_BYTES

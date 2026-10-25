@@ -1,6 +1,22 @@
+---
+description: "Opt-in project-rules consumer that loads Cursor-aligned .dsh/rules files into the rules:project system-prompt section."
+kind: "package-bundle"
+---
+
 # @firefly0621/dsh-always-apply
 
 English | [中文](README.zh.md)
+
+## Summary
+
+Opt-in project-rules consumer: loads Cursor-aligned `.dsh/rules/**/*.mdc` files into the `rules:project` system-prompt section.
+
+## Table of Contents
+
+- [Summary](#summary)
+- [Model Experience](#model-experience)
+- [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
+- [Dev Note](#dev-note)
 
 Opt-in Cordis consumer that loads **Cursor-aligned project rules** from `.dsh/rules/**/*.mdc` and injects them into the system prompt. Cordis plugin name: `rules`. Prompt section: `rules:project`.
 
@@ -10,7 +26,7 @@ This package does **not** read skills or depend on `ctx.skills`. Mount it when y
 dsh plugin --profile web add @firefly0621/dsh-always-apply
 ```
 
-Or insert the shipped `cordis.patch.yml` into a custom base. The browser Settings「规则」panel (`@firefly0621/dsh-client-ui-settings-rules`) is a dependency of this package, so one install brings the host plugin and the settings page together.
+Or insert the shipped `cordis.patch.yml` into a custom base. That patch also inserts the browser Settings「规则」panel (`@firefly0621/dsh-client-ui-settings-rules`); that client package is a dependency of this host plugin so one install resolves both Loader rows.
 
 ## Rule files
 
@@ -59,6 +75,10 @@ Also registers:
 | `watchDebounceMs` | `100` | Watcher debounce window in milliseconds before cache invalidation. |
 | `defaultWorkspaceRoot` | *(empty)* | Absolute workspace root used when no session workspace is available. Enables the Settings UI to manage rules without an active session. Must be an absolute path. |
 
+## Version compatibility
+
+This bundle declares `peerDependencies` on `@deepseek-ai/dsh-*` packages. DSH checks those ranges against the running runtime at install and profile startup; an incompatible pair is refused unless the profile grants an exact `package@version` × `dsh-version` exemption. Source-workspace `workspace:*` peers mean the matching DSH release; packed manifests substitute that exact version. See the [plugin manager's compatibility reference](../../boot/plugin-manager/README.md#version-compatibility-and-exemptions) for `version-exemptions`, `allow-version`, and the crash/data-loss risk.
+
 ## Model Experience
 
 ### Project rules section
@@ -77,8 +97,13 @@ Prefix reuse holds while the rendered section text is unchanged; a rules-file wr
 
 ## Known Limitations and Deferred Work
 
+- No runtime invariant companion is published; this package listens on `system-prompt/assemble` and derives injection from on-disk `.mdc` rules, with no independently observable durable relation beyond that consumer behavior.
 - **Opt-in only** — product defaults do not mount this plugin.
 - **No `.cursor/rules` import** — storage is `.dsh/rules` only.
 - **In-context paths are incomplete vs Cursor IDE** — no open-editor inventory on the web host; Specific matching uses tool-touched paths and user-text path tokens only.
 - **A complete persona replaces every section** — presets with a `complete` persona suppress this section for that agent.
 - **Typert client artifacts** — the gateway registers at runtime; web Settings must compose a client that can call `projectRules` once the remote is on the host API surface.
+
+### Dev Note
+
+The package owns rule discovery, matching, and prompt rendering. The Settings page is a separate client package that edits the same files through the host remote API.

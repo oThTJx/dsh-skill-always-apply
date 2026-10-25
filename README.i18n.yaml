@@ -1,6 +1,49 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/skill/always-apply/README.md
-README.md: d16085ee214f5eb74aa514857c418a4b6dfc06f0
-README.zh.md: 9d46a8b4b9d6d1bbd7ddc6a172f7624308a6acb0
+/:
+  en: a9a7d3b0223018c3
+  zh: f23693b19c8e3231
+/firefly0621-dsh-always-apply:
+  en: 70e83d646e9df089
+  zh: 390cef3af6574a09
+/firefly0621-dsh-always-apply/summary:
+  en: 21211b5c1a6b8cf9
+  zh: 79c6f25226247c77
+/firefly0621-dsh-always-apply/table-of-contents:
+  en: 462f4260ce611c8a
+  zh: aae756f5175d3238
+/firefly0621-dsh-always-apply/rule-files:
+  en: ee488b2c8ada43d3
+  zh: 6810158f04b29fcf
+/firefly0621-dsh-always-apply/behavior:
+  en: 27700dfba1fa2cd0
+  zh: bf122b0c601da44d
+/firefly0621-dsh-always-apply/behavior/config:
+  en: 84d2d65b647d1f15
+  zh: 46e4fe93716bf21b
+/firefly0621-dsh-always-apply/version-compatibility:
+  en: 2d85e835434e4b90
+  zh: 693e1e9ffd11f122
+/firefly0621-dsh-always-apply/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/firefly0621-dsh-always-apply/model-experience/project-rules-section:
+  en: 7aaf75545a181d57
+  zh: 224a6278ef86c5b7
+/firefly0621-dsh-always-apply/model-experience/project-rules-section/what-the-model-sees:
+  en: 6f589c3f6dbb5f26
+  zh: 1b529be7b3c0ce77
+/firefly0621-dsh-always-apply/model-experience/project-rules-section/token-effect:
+  en: b3affcb36021beea
+  zh: ef07b50e3a919d8e
+/firefly0621-dsh-always-apply/model-experience/project-rules-section/kv-cache-effect:
+  en: 7ae01dc0bb996b04
+  zh: 1b6ec82d75089924
+/firefly0621-dsh-always-apply/known-limitations-and-deferred-work:
+  en: 657c2ae96f498bfa
+  zh: ff53aca83d1aab1f
+/firefly0621-dsh-always-apply/known-limitations-and-deferred-work/dev-note:
+  en: c2584327c1a27fd3
+  zh: b9f0c684a80689c3
